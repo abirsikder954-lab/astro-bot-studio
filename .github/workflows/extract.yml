@@ -1,0 +1,38 @@
+
+name: Extract ASTRO BOT STUDIO
+
+on:
+  push:
+    paths:
+      - "ASTRO-BOT-STUDIO-FULL.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o ASTRO-BOT-STUDIO-FULL.zip -d extracted
+
+          cp -a extracted/ASTRO-BOT-STUDIO/. .
+          rm -rf extracted
+          rm -f ASTRO-BOT-STUDIO-FULL.zip
+
+      - name: Commit Extracted Files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract ASTRO BOT STUDIO files" || echo "No changes"
+          git push
